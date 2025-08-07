@@ -1,0 +1,204 @@
+<!-- templates/dashboard.html -->
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+        <small class="text-muted">Welcome back, {{ user.get_full_name|default:user.username }}!</small>
+    </h1>
+</div>
+
+<!-- Quick Stats -->
+<div class="row">
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-primary shadow h-100 py-2 card-hover">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-primary text-uppercase mb-1">
+                            My Credentials
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{ credentials_count }}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-key fa-2x text-primary"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'credential_list' %}" class="text-primary text-decoration-none">
+                    View All <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-success shadow h-100 py-2 card-hover">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-success text-uppercase mb-1">
+                            Shared With Me
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{ shared_count }}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-share-alt fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'credential_list' %}" class="text-success text-decoration-none">
+                    View All <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-warning shadow h-100 py-2 card-hover">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-warning text-uppercase mb-1">
+                            Pending Shares
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            {{ pending_shares }}
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-clock fa-2x text-warning"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'share_list' %}" class="text-warning text-decoration-none">
+                    Review <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-xl-3 col-md-6 mb-4">
+        <div class="card border-left-info shadow h-100 py-2 card-hover">
+            <div class="card-body">
+                <div class="row no-gutters align-items-center">
+                    <div class="col mr-2">
+                        <div class="text-xs font-weight-bold text-info text-uppercase mb-1">
+                            Security Status
+                        </div>
+                        <div class="h5 mb-0 font-weight-bold text-gray-800">
+                            <i class="fas fa-shield-alt text-success"></i> Secure
+                        </div>
+                    </div>
+                    <div class="col-auto">
+                        <i class="fas fa-lock fa-2x text-info"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow mb-4">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h6>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'credential_create' %}" class="btn btn-primary w-100">
+                            <i class="fas fa-plus me-2"></i>Create New Credential
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'credential_list' %}" class="btn btn-outline-primary w-100">
+                            <i class="fas fa-list me-2"></i>View All Credentials
+                        </a>
+                    </div>
+                    <div class="col-md-4 mb-3">
+                        <a href="{% url 'share_list' %}" class="btn btn-outline-warning w-100">
+                            <i class="fas fa-share me-2"></i>Review Pending Shares
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="row">
+    <div class="col-12">
+        <div class="card shadow">
+            <div class="card-header py-3">
+                <h6 class="m-0 font-weight-bold text-primary">
+                    <i class="fas fa-history me-2"></i>Recent Credentials
+                </h6>
+            </div>
+            <div class="card-body">
+                {% with recent_credentials=user.credentials.all|slice:":5" %}
+                    {% if recent_credentials %}
+                        <div class="list-group list-group-flush">
+                            {% for credential in recent_credentials %}
+                                <div class="list-group-item d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <h6 class="mb-1">{{ credential.title }}</h6>
+                                        <p class="mb-1 text-muted">{{ credential.description|truncatechars:60 }}</p>
+                                        <small class="text-muted">Created {{ credential.created_at|timesince }} ago</small>
+                                    </div>
+                                    <div>
+                                        <a href="{% url 'credential_detail' credential.pk %}" class="btn btn-sm btn-outline-primary">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-key fa-3x text-muted mb-3"></i>
+                            <h5 class="text-muted">No credentials yet</h5>
+                            <p class="text-muted">Start by creating your first secure credential</p>
+                            <a href="{% url 'credential_create' %}" class="btn btn-primary">
+                                <i class="fas fa-plus me-2"></i>Create First Credential
+                            </a>
+                        </div>
+                    {% endif %}
+                {% endwith %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+.border-left-success {
+    border-left: 0.25rem solid #1cc88a !important;
+}
+.border-left-warning {
+    border-left: 0.25rem solid #f6c23e !important;
+}
+.border-left-info {
+    border-left: 0.25rem solid #36b9cc !important;
+}
+</style>
+{% endblock %}
